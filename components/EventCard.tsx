@@ -71,47 +71,58 @@ export default function EventCard({ event, isPast = false, token }: EventCardPro
   };
 
   return (
-    <div className="card animate-fade-in">
-      <div className="flex justify-between items-start mb-3">
-        <h3 className="text-lg font-semibold text-gray-900 truncate">
-          {event.title}
-        </h3>
+    <div className="meeting-card group">
+      <div className="flex justify-between items-start mb-4">
+        <div className="flex-1 min-w-0">
+          <h3 className="text-lg font-bold text-gray-900 truncate group-hover:text-blue-700 transition-colors">
+            {event.title}
+          </h3>
+          <div className="flex items-center gap-2 mt-1">
+            <div className="flex items-center gap-1 text-sm text-gray-500">
+              <span className="text-blue-600">📅</span>
+              <span>{formatDate(event.start)}</span>
+            </div>
+            {event.durationMinutes && (
+              <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
+                {event.durationMinutes} min
+              </span>
+            )}
+          </div>
+        </div>
         {isPast && (
           <button
             onClick={generateSummary}
             disabled={isGenerating}
-            className="btn-secondary text-sm ml-2 flex-shrink-0"
+            className="btn-secondary text-sm flex items-center gap-2 flex-shrink-0 hover:scale-105 transition-transform"
           >
-            {isGenerating ? 'Generating...' : 'Generate Summary'}
+            <span className={isGenerating ? 'animate-spin' : ''}>
+              {isGenerating ? '⏳' : '🤖'}
+            </span>
+            {isGenerating ? 'Generating...' : 'AI Summary'}
           </button>
         )}
       </div>
       
-      <div className="space-y-2 text-sm text-gray-600">
-        <div className="flex items-center gap-2">
-          <span className="font-medium">📅</span>
-          <span>{formatDate(event.start)}</span>
-          {event.durationMinutes && (
-            <span className="text-gray-500">• {event.durationMinutes} min</span>
-          )}
-        </div>
-        
+      <div className="space-y-3">
         {event.attendees.length > 0 && (
-          <div className="flex items-center gap-2">
-            <span className="font-medium">👥</span>
-            <div className="flex gap-1">
-              {event.attendees.slice(0, 3).map((attendee, index) => (
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 text-sm text-gray-500">
+              <span className="text-blue-600">👥</span>
+              <span className="font-medium">{event.attendees.length} attendees</span>
+            </div>
+            <div className="flex -space-x-2">
+              {event.attendees.slice(0, 4).map((attendee, index) => (
                 <div
                   key={index}
-                  className="w-6 h-6 bg-primary-100 text-primary-700 rounded-full flex items-center justify-center text-xs font-medium"
+                  className="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold border-2 border-white shadow-sm"
                   title={attendee.displayName || attendee.email}
                 >
                   {getAttendeeInitials(attendee)}
                 </div>
               ))}
-              {event.attendees.length > 3 && (
-                <div className="w-6 h-6 bg-gray-100 text-gray-600 rounded-full flex items-center justify-center text-xs font-medium">
-                  +{event.attendees.length - 3}
+              {event.attendees.length > 4 && (
+                <div className="w-8 h-8 bg-gray-100 text-gray-600 rounded-full flex items-center justify-center text-xs font-bold border-2 border-white shadow-sm">
+                  +{event.attendees.length - 4}
                 </div>
               )}
             </div>
@@ -119,32 +130,43 @@ export default function EventCard({ event, isPast = false, token }: EventCardPro
         )}
         
         {event.description && (
-          <div className="flex items-start gap-2">
-            <span className="font-medium mt-0.5">📝</span>
-            <p className="text-gray-700 line-clamp-2">
-              {event.description.slice(0, 100)}
-              {event.description.length > 100 && '...'}
-            </p>
+          <div className="bg-gray-50 rounded-lg p-3">
+            <div className="flex items-start gap-2">
+              <span className="text-blue-600 mt-0.5">📝</span>
+              <p className="text-gray-700 text-sm leading-relaxed">
+                {event.description.slice(0, 120)}
+                {event.description.length > 120 && '...'}
+              </p>
+            </div>
           </div>
         )}
         
         {summary && (
-          <div className="mt-4 p-3 bg-blue-50 rounded-md">
-            <h4 className="font-medium text-blue-900 mb-2">AI Summary</h4>
-            <p className="text-blue-800 text-sm">{summary}</p>
+          <div className="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-200">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-2xl">🤖</span>
+              <h4 className="font-bold text-blue-900">AI Summary</h4>
+            </div>
+            <p className="text-blue-800 text-sm leading-relaxed">{summary}</p>
           </div>
         )}
       </div>
       
-      <div className="mt-4 pt-3 border-t border-gray-100">
+      <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
         <a
           href={event.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary-600 hover:text-primary-700 text-sm font-medium"
+          className="text-blue-600 hover:text-blue-700 text-sm font-semibold flex items-center gap-1 group/link"
         >
-          View in Calendar →
+          View in Calendar
+          <span className="group-hover/link:translate-x-1 transition-transform">→</span>
         </a>
+        {isPast && !summary && (
+          <div className="text-xs text-gray-400">
+            Click "AI Summary" to generate insights
+          </div>
+        )}
       </div>
     </div>
   );
